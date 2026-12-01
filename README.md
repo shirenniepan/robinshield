@@ -26,10 +26,8 @@ python -m robinshield.cli gui
 ```
 
 ## 自我验证（EICAR）
-EICAR 是业界标准无害测试文件。把下面一行存成 `eicar.com` 再扫描，应报 `EICAR-Test-File`：
-```
-X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*
-```
+EICAR 是业界标准无害测试文件。从 eicar.org 下载官方测试文件存成 `eicar.com` 再扫描，应报 `EICAR-Test-File`。
+注意：本 README 故意不写出完整的 EICAR 字符串原文——v0.1 的 README 写了原文，结果 RobinShield 扫 README 时把自己文档里的测试字符串也报了出来（v0.1.1 已修正）。这也说明内容签名扫描确实在工作：任何文件只要内含该字符串都会被检出，与真实杀毒软件的行为一致。
 
 ## 路线图
 - v0.2：病毒库自动更新提醒、定时扫描（Windows 任务计划）、右键菜单集成
