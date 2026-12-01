@@ -13,7 +13,7 @@ def launch():
     def say(t): log.insert(tk.END, t + "\n"); log.see(tk.END)
     def do_scan(path):
         def run():
-            res = scan_path(path)
+            res = scan_path(path, use_clamav=True)  # uses ClamAV automatically when installed, builtin engine otherwise
             say(f"Scanned {res.scanned} file(s) in {path}")
             if not res.findings: say("Result: CLEAN")
             for h in res.findings:

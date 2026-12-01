@@ -51,15 +51,25 @@ def scan_file(p: Path) -> Finding | None:
     except Exception:
         return None
 
+def find_clamscan():
+    exe = shutil.which("clamscan") or shutil.which("clamscan.exe")
+    if exe:
+        return exe
+    # Windows installer does not always add ClamAV to PATH; check its default locations.
+    for cand in (r"C:\Program Files\ClamAV\clamscan.exe", r"C:\Program Files (x86)\ClamAV\clamscan.exe"):
+        if os.path.exists(cand):
+            return cand
+    return None
+
 def clamav_scan(p: Path):
     """Return Finding or None using clamscan when available; None if clamscan absent."""
-    exe = shutil.which("clamscan") or shutil.which("clamscan.exe")
+    exe = find_clamscan()
     if not exe:
         return None
     try:
         r = subprocess.run([exe, "--no-summary", str(p)], capture_output=True, text=True, timeout=120)
         if r.returncode == 1 and ":" in r.stdout:
-            label = r.stdout.strip().split(":")[-1].strip()
+            label = r.stdout.strip().split(":")[-1].strip().removesuffix(" FOUND").strip()
             return Finding(str(p), label or "ClamAV.Detection", "ClamAV engine", sha256_of(p))
     except Exception:
         return None

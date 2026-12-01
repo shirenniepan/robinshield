@@ -1,4 +1,6 @@
-# RobinShield — 开源杀毒 MVP（类 ESET 功能的最小可用版）
+# RobinShield — 开源杀毒（类 ESET 功能）v0.2
+
+v0.2 新增：自动调用 ClamAV（装了就用，不用加参数，含 `C:\Program Files\ClamAV` 默认路径探测）、双击启动脚本 `Start-GUI.bat`、下载文件夹监控脚本 `Monitor-Downloads.bat`（双击即监控“下载”文件夹，新文件自动扫描、命中自动隔离，保持窗口开着即可，Ctrl+C 停止）。
 
 > ⚠️ 教学/自用项目，**不能替代** ESET、Windows Defender 等商业杀毒。
 > 它没有商业病毒库、没有内核驱动、没有微软签名，查杀率有限。
@@ -29,9 +31,13 @@ python -m robinshield.cli gui
 EICAR 是业界标准无害测试文件。从 eicar.org 下载官方测试文件存成 `eicar.com` 再扫描，应报 `EICAR-Test-File`。
 注意：本 README 故意不写出完整的 EICAR 字符串原文——v0.1 的 README 写了原文，结果 RobinShield 扫 README 时把自己文档里的测试字符串也报了出来（v0.1.1 已修正）。这也说明内容签名扫描确实在工作：任何文件只要内含该字符串都会被检出，与真实杀毒软件的行为一致。
 
+## Windows 安装 ClamAV（v0.2 配套）
+1. 打开 https://www.clamav.net/downloads ，下载 Windows 64-bit 安装包（.msi）并安装
+2. 更新病毒库：打开 `C:\Program Files\ClamAV`，用记事本以管理员身份打开 `freshclam.conf`，删掉写着 `Example` 的那一行，保存；然后在该文件夹开 PowerShell 运行 `.\freshclam.exe`，等它把病毒库下完（几百 MB，第一次较久）
+3. 回到 RobinShield 文件夹，运行 `python -m robinshield.cli scan 某文件 --use-clamav` 验证；GUI 扫描会自动使用 ClamAV，无需加参数
+
 ## 路线图
-- v0.2：病毒库自动更新提醒、定时扫描（Windows 任务计划）、右键菜单集成
-- v0.3：VirusTotal 哈希复查（需自备 API Key）、YARA 规则支持
+- v0.3：病毒库自动更新提醒、定时扫描（Windows 任务计划）、右键菜单集成、VirusTotal 哈希复查（需自备 API Key）
 
 ## 与 ESET 的差距（诚实清单）
 签名库规模、云信誉、行为拦截/HIPS、漏洞防护、防火墙、内核级实时防护、驱动签名——这些都是商业产品多年积累，本项目不具备，也不会假装具备。
