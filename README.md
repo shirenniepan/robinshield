@@ -1,6 +1,20 @@
-# RobinShield — 开源杀毒（类 ESET 功能）v0.2
+# RobinShield — 开源杀毒（类 ESET 功能）v0.3
 
-v0.2 新增：自动调用 ClamAV（装了就用，不用加参数，含 `C:\Program Files\ClamAV` 默认路径探测）、双击启动脚本 `Start-GUI.bat`、下载文件夹监控脚本 `Monitor-Downloads.bat`（双击即监控“下载”文件夹，新文件自动扫描、命中自动隔离，保持窗口开着即可，Ctrl+C 停止）。
+v0.3 新增：**开机自启 + 每日自动运行**（见下方“设置自动运行”）。v0.2 内容保留：自动调用 ClamAV（装了就用，含 `C:\Program Files\ClamAV` 默认路径探测）、`Start-GUI.bat`、`Monitor-Downloads.bat`。
+
+## 设置自动运行（v0.3，像 ESET 一样自己跑）
+在本文件夹打开**管理员 PowerShell**，运行一次：
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-AutoRun.ps1
+```
+它会在 Windows 任务计划里注册两个任务，之后全自动：
+- `RobinShield-MonitorDownloads` — **每次登录自动启动**（隐藏窗口），全天监控“下载”文件夹，新文件自动扫描、命中自动隔离，日志在 `%USERPROFILE%\.robinshield\logs\monitor.log`
+- `RobinShield-DailyScan` — **每天 12:30** 自动：先 `freshclam` 更新病毒库 → RobinShield 扫下载/桌面/文档并隔离 → ClamAV 对三个文件夹各做一次全量扫描，命中的文件移到 `.robinshield\clamscan-quarantine` 待你复核（不直接删除），日志 `daily-scan.log`；错过时间开机后会补跑
+
+查看状态：`Get-ScheduledTask RobinShield-*`；立刻试跑每日任务：`Start-ScheduledTask -TaskName RobinShield-DailyScan`
+取消自动运行：管理员 PowerShell 运行 `powershell -ExecutionPolicy Bypass -File .\Uninstall-AutoRun.ps1`
+
+诚实说明：这是用户级任务计划，不是 ESET 那种系统服务/内核驱动——没登录时监控不运行，每日扫描在登录状态下执行。
 
 > ⚠️ 教学/自用项目，**不能替代** ESET、Windows Defender 等商业杀毒。
 > 它没有商业病毒库、没有内核驱动、没有微软签名，查杀率有限。

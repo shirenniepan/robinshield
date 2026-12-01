@@ -12,7 +12,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("path"); s.add_argument("--use-clamav", action="store_true"); s.add_argument("--quarantine", action="store_true")
     q = sub.add_parser("quarantine"); q.add_argument("action", choices=["list", "restore", "delete"]); q.add_argument("id", nargs="?")
-    m = sub.add_parser("monitor"); m.add_argument("folder"); m.add_argument("--quarantine", action="store_true")
+    m = sub.add_parser("monitor"); m.add_argument("folder"); m.add_argument("--quarantine", action="store_true"); m.add_argument("--logfile")
     sub.add_parser("gui")
     a = ap.parse_args(argv)
     quar = Quarantine(DEFAULT_Q)
@@ -31,7 +31,15 @@ def main(argv=None):
         elif a.action == "delete": quar.delete(a.id); print("Deleted:", a.id)
         return 0
     if a.cmd == "monitor":
-        watch(a.folder, quarantine=quar if a.quarantine else None); return 0
+        if a.logfile:
+            logp = Path(a.logfile); logp.parent.mkdir(parents=True, exist_ok=True)
+            def on_event(msg):
+                print(msg, flush=True)
+                with logp.open("a", encoding="utf-8") as fh: fh.write(msg + "\n")
+            watch(a.folder, quarantine=quar if a.quarantine else None, on_event=on_event)
+        else:
+            watch(a.folder, quarantine=quar if a.quarantine else None)
+        return 0
     if a.cmd == "gui":
         from .gui import launch; launch(); return 0
 
