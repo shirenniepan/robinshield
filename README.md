@@ -1,4 +1,6 @@
-# RobinShield — 开源杀毒（类 ESET 功能）v0.3
+# RobinShield — 开源杀毒（类 ESET 功能）v0.3.1
+
+v0.3.1 修复：可疑字符串启发式不再扫 PE 可执行文件（.exe/.dll 开头为 MZ 的跳过）——v0.3.0 曾把正常软件二进制里普遍存在的 `VirtualAlloc` 等 API 名当成可疑标记，造成对 IDM 等合法程序的误报隔离。字符串标记现在只对脚本/文本类文件生效；哈希签名、EICAR、双扩展名规则不变。
 
 v0.3 新增：**开机自启 + 每日自动运行**（见下方“设置自动运行”）。v0.2 内容保留：自动调用 ClamAV（装了就用，含 `C:\Program Files\ClamAV` 默认路径探测）、`Start-GUI.bat`、`Monitor-Downloads.bat`。
 

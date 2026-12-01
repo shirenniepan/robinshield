@@ -44,9 +44,14 @@ def scan_file(p: Path) -> Finding | None:
         name = p.name.lower()
         if name.endswith(SUSPICIOUS_DOUBLE_EXT):
             return Finding(str(p), "Heuristic.DoubleExtension", "suspicious double extension", digest)
-        for m in SUSPICIOUS_MARKERS:
-            if m in data_head:
-                return Finding(str(p), "Heuristic.SuspiciousMarker", f"suspicious marker: {m.decode(errors='ignore')}", digest)
+        # Suspicious-string markers are only meaningful in scripts/text. Legitimate
+        # PE binaries (.exe/.dll) routinely contain API names like VirtualAlloc in
+        # their import tables, so applying string markers to PE files produced
+        # false positives (fixed in v0.3.1 after it flagged legitimate IDM files).
+        if not data_head.startswith(b"MZ"):
+            for m in SUSPICIOUS_MARKERS:
+                if m in data_head:
+                    return Finding(str(p), "Heuristic.SuspiciousMarker", f"suspicious marker: {m.decode(errors='ignore')}", digest)
         return None
     except Exception:
         return None
